@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Factoring Studio</title>
+<style>
+  :root{
+    --paper:#F8F7F3;
+    --ink:#1F2937;
+    --line1:#1D4E89;
+    --line1-soft:#DCE7F4;
+    --line2:#B0413E;
+    --line2-soft:#F5DEDD;
+    --solution:#2F7A4F;
+    --solution-soft:#DFEFE4;
+    --perfect:#7A4FA6;
+    --perfect-soft:#EBE1F3;
+    --prime:#5F5E5A;
+    --prime-soft:#EAE9E4;
+    --panel:#FFFFFF;
+    --border:#E1DFD6;
+    --accent:#8A5A2B;
+    --wrong:#B0413E;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Georgia","Iowan Old Style",serif;
+    background:var(--paper);
+    color:var(--ink);
+    padding:24px;
+  }
+  h1{ font-size:1.5rem; margin:0 0 4px 0; font-weight:700; }
+  .subtitle{
+    font-family:system-ui,-apple-system,sans-serif;
+    font-size:0.92rem;
+    color:#5b5b54;
+    margin-bottom:18px;
+  }
+  .tabs{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+    margin-bottom:16px;
+    font-family:system-ui,-apple-system,sans-serif;
+  }
+  .tab-btn{
+    cursor:pointer;
+    border:1px solid var(--border);
+    background:#fff;
+    padding:9px 14px;
+    border-radius:7px;
+    font-size:0.87rem;
+    font-weight:600;
+    color:var(--ink);
+  }
+  .tab-btn.active{ background:var(--ink); color:#fff; border-color:var(--ink); }
+  .mode-btn{
+    cursor:pointer;
+    border:1px solid var(--border);
+    background:#fff;
+    padding:9px 14px;
+    border-radius:7px;
+    font-size:0.87rem;
+    font-weight:600;
+    color:var(--ink);
+  }
+  .mode-btn.active{ background:var(--ink); color:#fff; border-color:var(--ink); }
+  .tab-panel{ display:none; }
+  .tab-panel.active{ display:block; }
+  .card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:18px;
+    margin-bottom:16px;
+  }
+  .card h2{ font-size:1.15rem; margin:0 0 4px 0; }
+  .card .note{
+    font-family:system-ui,-apple-system,sans-serif;
+    font-size:0.85rem;
+    color:#5b5b54;
+    margin-bottom:12px;
+  }
+  .trinomial-display{
+    font-size:1.3rem;
+    font-weight:700;
+    margin:8px 0 14px 0;
+  }
+  button.action{
+    font-family:system-ui,-apple-system,sans-serif;
+    cursor:pointer;
+    border-radius:7px;
+    border:1px solid var(--border);
+    background:#F1F0EA;
+    padding:8px 14px;
+    font-size:0.85rem;
+    color:var(--ink);
+    margin-right:8px;
+    margin-bottom:8px;
+  }
+  button.action:hover{ background:#E7E5DC; }
+  button.primary{ background:var(--ink); color:#fff; border-color:var(--ink); }
+  .reveal{ display:none; margin-top:14px; }
+  .reveal.open{ display:block; }
+  .box-wrap{ display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start; }
+  .box-svg-col{ flex:0 0 auto; }
+  .steps-col{ flex:1 1 260px; min-width:220px; }
+  .step-row{
+    display:grid;
+    grid-template-columns:22px 1fr;
+    gap:8px;
+    padding:6px 0;
+    border-bottom:1px dashed var(--border);
+    font-family:system-ui,-apple-system,sans-serif;
+    font-size:0.9rem;
+  }
+  .step-row:last-child{ border-bottom:none; }
+  .step-num{ font-weight:700; color:var(--accent); }
+  .step-math{ font-family:"Georgia",serif; font-size:1.02rem; }
+  .checklist{
+    font-family:system-ui,-apple-system,sans-serif;
+    font-size:0.9rem;
+    margin-top:8px;
+  }
+  .check-row{
+    display:flex;
+    align-items:flex-start;
+    gap:8px;
+    padding:6px 0;
+    border-bottom:1px dashed var(--border);
+  }
+  .check-row:last-child{ border-bottom:none; }
+  .check-mark{ font-weight:700; color:var(--solution); min-width:18px; }
+  .type-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:8px;
+    max-width:460px;
+    font-family:system-ui,-apple-system,sans-serif;
+  }
+  @media (max-width:520px){ .type-grid{ grid-template-columns:1fr; } }
+  .type-btn{
+    cursor:pointer;
+    border:1px solid var(--border);
+    background:#fff;
+    padding:10px 12px;
+    border-radius:7px;
+    font-size:0.85rem;
+    font-weight:600;
+    color:var(--ink);
+    text-align:left;
+  }
+  .type-btn:hover{ background:#F1F0EA; }
+  .feedback{
+    font-family:system-ui,-apple-system,sans-serif;
+    font-size:0.9rem;
+    border-radius:8px;
+    padding:10px 12px;
+    margin-top:12px;
+    display:none;
+    line-height:1.45;
+  }
+  .feedback.show{ display:block; }
+  .feedback.correct{ background:var(--solution-soft); border:1px solid #bfe0cb; color:#1e5636; }
+  .feedback.incorrect{ background:var(--line2-soft); border:1px solid #e5c1bf; color:#7a2b26; }
+  .practice-inputs{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    font-family:system-ui,-apple-system,sans-serif;
+    font-size:0.9rem;
+    margin:10px 0;
+  }
+  .practice-inputs input{
+    width:64px;
+    padding:7px 8px;
+    border:1px solid var(--border);
+    border-radius:6px;
+    font-size:0.95rem;
+    text-align:center;
+  }
+  .score-bar{
+    font-family:system-ui,-apple-system,sans-serif;
+    font-size:0.82rem;
+    color:#5b5b54;
+    margin-bottom:10px;
+  }
+  .hint-list{
+    font-family:system-ui,-apple-system,sans-serif;
+    font-size:0.87rem;
+    margin-top:10px;
+  }
+  .hint-item{ padding:5px 0; }
+  .badge{
+    display:inline-block;
+    font-family:system-ui,-apple-system,sans-serif;
+    font-size:0.75rem;
+    font-weight:700;
+    padding:3px 8px;
+    border-radius:5px;
+    margin-left:8px;
+  }
+  .badge-perfect{ background:var(--perfect-soft); color:var(--perfect); }
+  .quiz-q-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:4px;
+  }
+  .quiz-q-num{
+    font-family:system-ui,-apple-system,sans-serif;
+    font-size:0.8rem;
+    font-weight:700;
+    color:#8a8980;
+  }
+  .quiz-badge{
+    font-family:system-ui,-apple-system,sans-serif;
+    font-size:0.75rem;
+    font-weight:700;
+    padding:3px 9px;
+    border-radius:5px;
+    display:none;
+  }
+  .quiz-badge.show{ display:inline-block; }
+  .quiz-badge.correct{ background:var(--solution-soft); color:#1e5636; }
+  .quiz-badge.incorrect{ background:var(--line2-soft); color:#7a2b26; }
+  .quiz-answer-reveal{
+    font-family:system-ui,-apple-system,sans-serif;
+    font-size:0.85rem;
+    color:#5b5b54;
+    margin-top:8px;
+    display:none;
+  }
+  .quiz-answer-reveal.show{ display:block; }
+</style>
+</head>
+<body>
+
+<h1>Factoring Studio</h1>
+<div class="subtitle">Box-method walkthroughs, perfect square and difference of squares recognition, type sorting, and factoring practice with instant feedback.</div>
+
+<div class="tabs">
+  <div class="tab-btn active" data-tab="box">Box Method</div>
+  <div class="tab-btn" data-tab="square">Perfect Squares</div>
+  <div class="tab-btn" data-tab="diff">Difference of Squares</div>
+  <div class="tab-btn" data-tab="group">Factor by Grouping</div>
+  <div class="tab-btn" data-tab="sort">Sort the Type</div>
+  <div class="tab-btn" data-tab="practice">Factor Practice</div>
+  <div class="tab-btn" data-tab="quiz">Quiz (15 Qs)</div>
+</div>
+
+<!-- TAB 1: BOX METHOD -->
+<div class="tab-panel active" id="tab-box">
+  <div class="card">
+    <h2>Why the box method works</h2>
+    <div class="note">Factoring x&#178; + bx + c into (x + p)(x + q) means finding two numbers that multiply to c and add to b. The box below makes both conditions visible at once: the diagonal corners are x&#178; and the product pq, and the two cross terms (px and qx) are the pieces that add up to the middle term.</div>
+  </div>
+  <div id="boxExamples"></div>
+</div>
+
+<!-- TAB 2: PERFECT SQUARES -->
+<div class="tab-panel" id="tab-square">
+  <div class="card">
+    <h2>A perfect square trinomial is a special case of the box</h2>
+    <div class="note">When the two factors are identical &mdash; (x + n)(x + n) &mdash; the box's two cross terms are equal, so they combine into 2nx instead of two different terms. That is exactly the pattern a&#178; + 2ab + b&#178; = (a + b)&#178;.</div>
+    <div class="checklist" id="pqChecklist">
+      <div class="check-row"><span class="check-mark">1</span><span>Is the first term a perfect square? Take its square root.</span></div>
+      <div class="check-row"><span class="check-mark">2</span><span>Is the last term a perfect square? Take its square root.</span></div>
+      <div class="check-row"><span class="check-mark">3</span><span>Does 2 &times; (root of first) &times; (root of last) equal the middle term?</span></div>
+      <div class="check-row"><span class="check-mark">&#10003;</span><span>If yes to all three, it factors as (first root &plusmn; last root)&#178;. The sign matches the middle term.</span></div>
+    </div>
+  </div>
+  <div id="squareExamples"></div>
+</div>
+
+<!-- TAB 3: DIFFERENCE OF SQUARES -->
+<div class="tab-panel" id="tab-diff">
+  <div class="card">
+    <h2>A binomial with a minus sign between two squares</h2>
+    <div class="note">In the box, a difference of squares is the case where the two factors are (mx + n) and (mx &minus; n). The cross terms mnx and &minus;mnx cancel exactly, which is why the middle term disappears and only two terms remain.</div>
+    <div class="checklist" id="diffChecklist">
+      <div class="check-row"><span class="check-mark">1</span><span>Are there exactly two terms, with no middle term?</span></div>
+      <div class="check-row"><span class="check-mark">2</span><span>Is there a subtraction sign between them?</span></div>
+      <div class="check-row"><span class="check-mark">3</span><span>Is each term a perfect square?</span></div>
+      <div class="check-row"><span class="check-mark">&#10003;</span><span>If yes to all three, it factors as (&radic;first + &radic;last)(&radic;first &minus; &radic;last).</span></div>
+      <div class="check-row"><span class="check-mark">&#9888;</span><span>Careful: a SUM of squares, like x&#178; + 9, does not factor over the integers &mdash; only a difference does.</span></div>
+    </div>
+  </div>
+  <div id="diffExamples"></div>
+</div>
+
+<!-- TAB: FACTOR BY GROUPING -->
+<div class="tab-panel" id="tab-group">
+  <div class="card">
+    <h2>Four terms: group in pairs</h2>
+    <div class="note">When a polynomial has four terms, group the first two and last two, factor out what's common in each pair, then factor out the shared binomial.</div>
+  </div>
+  <div id="fourTermExamples"></div>
+
+  <div class="card">
+    <h2>Leading coefficient not 1: split the middle term</h2>
+    <div class="note">For ax&#178; + bx + c where a &ne; 1, multiply a &times; c, find two numbers that multiply to ac and add to b, then split the middle term and factor by grouping.</div>
+  </div>
+  <div id="acExamples"></div>
+</div>
+
+<!-- TAB 4: SORT THE TYPE -->
+<div class="tab-panel" id="tab-sort">
+  <div class="card">
+    <h2>Classify before you factor</h2>
+    <div class="note">Recognizing the pattern first saves time. Look at the expression below and choose the category that fits.</div>
+    <div class="trinomial-display" id="sortExpr">x&#178; + 6x + 9</div>
+    <div class="type-grid">
+      <div class="type-btn" data-type="perfect">Perfect square trinomial</div>
+      <div class="type-btn" data-type="difference">Difference of squares</div>
+      <div class="type-btn" data-type="general">Factors into two different binomials</div>
+      <div class="type-btn" data-type="prime">Prime &mdash; doesn't factor over integers</div>
+    </div>
+    <div class="feedback" id="sortFeedback"></div>
+    <div style="margin-top:14px;">
+      <button class="action primary" id="sortNext">Next expression</button>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 5: FACTOR PRACTICE -->
+<div class="tab-panel" id="tab-practice">
+  <div class="card">
+    <h2>Factor practice</h2>
+    <div class="tabs" style="margin-bottom:12px;">
+      <div class="mode-btn active" data-mode="standard">Standard (a = 1)</div>
+      <div class="mode-btn" data-mode="grouping">Grouping (a &ne; 1)</div>
+      <div class="mode-btn" data-mode="diff">Difference of Squares</div>
+      <div class="mode-btn" data-mode="fourterm">Grouping (4-term)</div>
+    </div>
+    <div class="note" id="practiceNote">Enter the two constants for (x + &#9643;)(x + &#9643;). Order doesn't matter.</div>
+    <div class="score-bar" id="scoreBar">Correct: 0 &nbsp;&middot;&nbsp; Attempted: 0</div>
+    <div class="trinomial-display" id="practiceExpr">x&#178; + 7x + 12</div>
+    <div class="practice-inputs" id="standardInputs">
+      <span>(x +</span>
+      <input type="number" id="pInput" aria-label="first constant">
+      <span>)(x +</span>
+      <input type="number" id="qInput" aria-label="second constant">
+      <span>)</span>
+    </div>
+    <div class="practice-inputs" id="groupingInputs" style="display:none;">
+      <span>(</span>
+      <input type="number" id="m1Input" style="width:48px" aria-label="first coefficient">
+      <span>x +</span>
+      <input type="number" id="n1Input" aria-label="first constant">
+      <span>)(</span>
+      <input type="number" id="m2Input" style="width:48px" aria-label="second coefficient">
+      <span>x +</span>
+      <input type="number" id="n2Input" aria-label="second constant">
+      <span>)</span>
+    </div>
+    <div class="practice-inputs" id="fourTermInputs" style="display:none;">
+      <span>(x +</span>
+      <input type="number" id="fxInput" aria-label="x factor constant">
+      <span>)(y +</span>
+      <input type="number" id="fyInput" aria-label="y factor constant">
+      <span>)</span>
+    </div>
+    <div class="practice-inputs">
+      <button class="action primary" id="checkBtn">Check</button>
+      <button class="action" id="hintBtn">Hint</button>
+      <button class="action" id="nextBtn">Next problem</button>
+    </div>
+    <div class="feedback" id="practiceFeedback"></div>
+    <div class="hint-list" id="hintList"></div>
+  </div>
+</div>
+
+<!-- TAB 6: QUIZ -->
+<div class="tab-panel" id="tab-quiz">
+  <div class="card">
+    <h2>15-question mixed quiz</h2>
+    <div class="note">One question from every method in this studio, mixed and repeated three times each. The numbers are randomized when the page loads and each time you click "New quiz," so no two students see the same set.</div>
+    <button class="action primary" id="newQuizBtn">New quiz (new numbers)</button>
+    <button class="action" id="gradeQuizBtn">Grade quiz</button>
+    <div class="score-bar" id="quizScoreBar"></div>
+  </div>
+  <div id="quizQuestions"></div>
+</div>
+
+<script>
+function termLinear(m, n){
+  let mPart;
+  if(m === 1) mPart = 'x';
+  else if(m === -1) mPart = '-x';
+  else mPart = m + 'x';
+  const nPart = n === 0 ? '' : (n > 0 ? ' + ' + n : ' - ' + Math.abs(n));
+  return mPart + nPart;
+}
+
+function trinomialParts(m1,n1,m2,n2){
+  const A = m1*m2, B = m1*n2 + n1*m2, C = n1*n2;
+  const aPart = A === 1 ? 'x\u00B2' : (A === -1 ? '-x\u00B2' : A + 'x\u00B2');
+  const bAbs = Math.abs(B);
+  const bCoef = bAbs === 1 ? '' : bAbs;
+  const bPart = B === 0 ? '' : (B > 0 ? ' + ' + bCoef + 'x' : ' - ' + bCoef + 'x');
+  const cPart = C === 0 ? '' : (C > 0 ? ' + ' + C : ' - ' + Math.abs(C));
+  return {A,B,C, str: aPart+bPart+cPart};
+}
+
+function buildBoxSVG(m1,n1,m2,n2){
+  const A1 = m1*m2, A2 = m1*n2, A3 = n1*m2, A4 = n1*n2;
+  const colHead1 = m1===1?'x':(m1===-1?'-x':m1+'x');
+  const colHead2 = n2===0?'0':(n2>0?'+'+n2:''+n2);
+  const rowHead1 = m2===1?'x':(m2===-1?'-x':m2+'x');
+  const rowHead2 = n1===0?'0':(n1>0?'+'+n1:''+n1);
+  const cell = (val,isX2,isX) => {
+    if(isX2) return (val===1?'x\u00B2':(val===-1?'-x\u00B2':val+'x\u00B2'));
+    if(isX) return (val===1?'x':(val===-1?'-x':val+'x'));
+    return String(val);
+  };
+  return `<svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg" style="width:280px;height:auto;display:block;">
+    <text x="185" y="34" font-family="system-ui,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#1F2937">${colHead1}</text>
+    <text x="335" y="34" font-family="system-ui,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#1F2937">${colHead2}</text>
+    <text x="30" y="120" font-family="system-ui,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#1F2937">${rowHead1}</text>
+    <text x="30" y="200" font-family="system-ui,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#1F2937">${rowHead2}</text>
+    <rect x="60" y="50" width="150" height="90" rx="4" fill="#DCE7F4" stroke="#1D4E89" stroke-width="1"/>
+    <text x="135" y="102" font-family="Georgia,serif" font-size="20" font-weight="700" text-anchor="middle" fill="#1D4E89">${cell(A1,true,false)}</text>
+    <rect x="220" y="50" width="150" height="90" rx="4" fill="#DFEFE4" stroke="#2F7A4F" stroke-width="1"/>
+    <text x="295" y="102" font-family="Georgia,serif" font-size="20" font-weight="700" text-anchor="middle" fill="#2F7A4F">${cell(A2,false,true)}</text>
+    <rect x="60" y="150" width="150" height="90" rx="4" fill="#DFEFE4" stroke="#2F7A4F" stroke-width="1"/>
+    <text x="135" y="202" font-family="Georgia,serif" font-size="20" font-weight="700" text-anchor="middle" fill="#2F7A4F">${cell(A3,false,true)}</text>
+    <rect x="220" y="150" width="150" height="90" rx="4" fill="#DCE7F4" stroke="#1D4E89" stroke-width="1"/>
+    <text x="295" y="202" font-family="Georgia,serif" font-size="20" font-weight="700" text-anchor="middle" fill="#1D4E89">${cell(A4,false,false)}</text>
+  </svg>`;
+}
+
+function factorLabel(m,n){
+  const mPart = m===1?'x':(m===-1?'-x':m+'x');
+  const nPart = n===0?'':(n>0?' + '+n:' - '+Math.abs(n));
+  return '(' + mPart + nPart + ')';
+}
+
+// ---------- TAB 1: BOX METHOD EXAMPLES ----------
+const boxExamplesData = [
+  {m1:1,n1:3,m2:1,n2:4},
+  {m1:1,n1:-4,m2:1,n2:3},
+  {m1:1,n1:-3,m2:1,n2:-5}
+];
+
+function renderBoxExamples(){
+  const container = document.getElementById('boxExamples');
+  container.innerHTML = boxExamplesData.map((ex, i) => {
+    const t = trinomialParts(ex.m1, ex.n1, ex.m2, ex.n2);
+    const p = ex.n1, q = ex.n2;
+    const sumB = t.B;
+    return `<div class="card">
+      <h2>Example ${i+1}</h2>
+      <div class="trinomial-display">${t.str}</div>
+      <button class="action" onclick="document.getElementById('boxReveal${i}').classList.toggle('open')">Show box method</button>
+      <div class="reveal" id="boxReveal${i}">
+        <div class="box-wrap">
+          <div class="box-svg-col">${buildBoxSVG(ex.m1, ex.n1, ex.m2, ex.n2)}</div>
+          <div class="steps-col">
+            <div class="step-row"><div class="step-num">1</div><div class="step-math">Find two numbers that multiply to ${t.C} and add to ${sumB}: ${p} and ${q}.</div></div>
+            <div class="step-row"><div class="step-num">2</div><div class="step-math">Place x and ${p} along one side of the box, x and ${q} along the other.</div></div>
+            <div class="step-row"><div class="step-num">3</div><div class="step-math">The two cross terms, ${p}x and ${q}x, add to the middle term ${sumB}x.</div></div>
+            <div class="step-row"><div class="step-num">4</div><div class="step-math">Factored form: ${factorLabel(1,p)}${factorLabel(1,q)}</div></div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+renderBoxExamples();
+
+// ---------- TAB 2: PERFECT SQUARE EXAMPLES ----------
+const squareExamplesData = [
+  {n:3},
+  {n:-5},
+  {n:7}
+];
+
+function renderSquareExamples(){
+  const container = document.getElementById('squareExamples');
+  container.innerHTML = squareExamplesData.map((ex, i) => {
+    const n = ex.n;
+    const t = trinomialParts(1, n, 1, n);
+    const rootFirst = 1, rootLast = Math.abs(n);
+    const middleCheck = 2 * rootFirst * rootLast;
+    return `<div class="card">
+      <h2>Example ${i+1} <span class="badge badge-perfect">perfect square</span></h2>
+      <div class="trinomial-display">${t.str}</div>
+      <button class="action" onclick="document.getElementById('sqReveal${i}').classList.toggle('open')">Show why it's a perfect square</button>
+      <div class="reveal" id="sqReveal${i}">
+        <div class="box-wrap">
+          <div class="box-svg-col">${buildBoxSVG(1, n, 1, n)}</div>
+          <div class="steps-col">
+            <div class="step-row"><div class="step-num">1</div><div class="step-math">First term x&#178; is a perfect square: &radic;x&#178; = x.</div></div>
+            <div class="step-row"><div class="step-num">2</div><div class="step-math">Last term ${n*n} is a perfect square: &radic;${n*n} = ${rootLast}.</div></div>
+            <div class="step-row"><div class="step-num">3</div><div class="step-math">Check the middle term: 2 &times; x &times; ${rootLast} = ${middleCheck}x, which matches.</div></div>
+            <div class="step-row"><div class="step-num">4</div><div class="step-math">Both factors in the box are identical, so this factors as ${factorLabel(1,n)}&#178;</div></div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+renderSquareExamples();
+
+// ---------- TAB 3: DIFFERENCE OF SQUARES EXAMPLES ----------
+const diffExamplesData = [
+  {m:1,n:3},
+  {m:1,n:7},
+  {m:1,n:4},
+  {m:2,n:3}
+];
+
+function renderDiffExamples(){
+  const container = document.getElementById('diffExamples');
+  container.innerHTML = diffExamplesData.map((ex, i) => {
+    const m = ex.m, n = ex.n;
+    const t = trinomialParts(m, n, m, -n);
+    const mn = m*n;
+    const firstRoot = m===1?'x':(m+'x');
+    const aLabel = t.A===1?'x\u00B2':(t.A+'x\u00B2');
+    return `<div class="card">
+      <h2>Example ${i+1}</h2>
+      <div class="trinomial-display">${t.str}</div>
+      <button class="action" onclick="document.getElementById('diffReveal${i}').classList.toggle('open')">Show box method</button>
+      <div class="reveal" id="diffReveal${i}">
+        <div class="box-wrap">
+          <div class="box-svg-col">${buildBoxSVG(m, n, m, -n)}</div>
+          <div class="steps-col">
+            <div class="step-row"><div class="step-num">1</div><div class="step-math">First term is a perfect square: &radic;(${aLabel}) = ${firstRoot}.</div></div>
+            <div class="step-row"><div class="step-num">2</div><div class="step-math">Last term is a perfect square: &radic;${n*n} = ${n}.</div></div>
+            <div class="step-row"><div class="step-num">3</div><div class="step-math">The two cross terms, ${mn}x and -${mn}x, cancel out &mdash; that's why there is no middle term.</div></div>
+            <div class="step-row"><div class="step-num">4</div><div class="step-math">Factored form: ${factorLabel(m,n)}${factorLabel(m,-n)}</div></div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+renderDiffExamples();
+
+// ---------- TAB: FOUR-TERM GROUPING EXAMPLES ----------
+// General form: xy + p*x + q*y + p*q = (x + q)(y + p)
+const fourTermData = [
+  {p:3,q:2},
+  {p:5,q:4},
+  {p:-2,q:3}
+];
+
+function fourTermStr(p,q){
+  const pq = p*q;
+  const pPart = p===0?'':(p>0?' + '+(p===1?'':p)+'x':' - '+(Math.abs(p)===1?'':Math.abs(p))+'x');
+  const qPart = q===0?'':(q>0?' + '+(q===1?'':q)+'y':' - '+(Math.abs(q)===1?'':Math.abs(q))+'y');
+  const pqPart = pq===0?'':(pq>0?' + '+pq:' - '+Math.abs(pq));
+  return 'xy'+pPart+qPart+pqPart;
+}
+
+function renderFourTermExamples(){
+  const container = document.getElementById('fourTermExamples');
+  container.innerHTML = fourTermData.map((ex,i) => {
+    const p = ex.p, q = ex.q;
+    const expr = fourTermStr(p,q);
+    return `<div class="card">
+      <h2>Example ${i+1}</h2>
+      <div class="trinomial-display">${expr}</div>
+      <button class="action" onclick="document.getElementById('fourReveal${i}').classList.toggle('open')">Show grouping steps</button>
+      <div class="reveal" id="fourReveal${i}">
+        <div class="step-row"><div class="step-num">1</div><div class="step-math">Group the first two terms and the last two terms: (xy ${p>=0?'+':'-'} ${Math.abs(p)}x) + (${q>=0?'':'-'}${Math.abs(q)}y ${p*q>=0?'+':'-'} ${Math.abs(p*q)})</div></div>
+        <div class="step-row"><div class="step-num">2</div><div class="step-math">Factor each group: x(y ${p>=0?'+':'-'} ${Math.abs(p)}) ${q>=0?'+':'-'} ${Math.abs(q)}(y ${p>=0?'+':'-'} ${Math.abs(p)})</div></div>
+        <div class="step-row"><div class="step-num">3</div><div class="step-math">Both groups share the binomial (y ${p>=0?'+':'-'} ${Math.abs(p)}). Factor it out: (y ${p>=0?'+':'-'} ${Math.abs(p)})(x ${q>=0?'+':'-'} ${Math.abs(q)})</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+renderFourTermExamples();
+
+// ---------- TAB: AC-METHOD (a != 1) EXAMPLES ----------
+// Each example stores the two final binomial factors directly:
+// S = the factor shared by both groups after splitting, T = the other factor.
+// trinomial = S * T, and the two "split" cross terms are S.m*T.n and T.m*S.n.
+const acData = [
+  {S:{m:1,n:3},  T:{m:2,n:1}},
+  {S:{m:1,n:-2}, T:{m:2,n:-1}},
+  {S:{m:1,n:2},  T:{m:3,n:2}},
+  {S:{m:1,n:-2}, T:{m:3,n:4}}
+];
+
+function renderAcExamples(){
+  const container = document.getElementById('acExamples');
+  container.innerHTML = acData.map((ex,i) => {
+    const {S,T} = ex;
+    const t = trinomialParts(S.m, S.n, T.m, T.n);
+    const a = t.A, b = t.B, c = t.C, ac = a*c;
+    const cross1 = S.m*T.n;
+    const cross2 = T.m*S.n;
+    const leadTerm = (coef, isX2) => {
+      if(isX2){ if(coef===1) return 'x\u00B2'; if(coef===-1) return '-x\u00B2'; return coef+'x\u00B2'; }
+      if(coef===1) return 'x'; if(coef===-1) return '-x'; return coef+'x';
+    };
+    const contTerm = (coef, isX) => {
+      if(isX){ if(coef>=0) return '+ '+(coef===1?'':coef)+'x'; return '- '+(Math.abs(coef)===1?'':Math.abs(coef))+'x'; }
+      return coef>=0 ? '+ '+coef : '- '+Math.abs(coef);
+    };
+    const coefTerm = (coef) => coef===1?'x':(coef===-1?'-x':coef+'x');
+    return `<div class="card">
+      <h2>Example ${i+1}</h2>
+      <div class="trinomial-display">${t.str}</div>
+      <button class="action" onclick="document.getElementById('acReveal${i}').classList.toggle('open')">Show grouping steps</button>
+      <div class="reveal" id="acReveal${i}">
+        <div class="step-row"><div class="step-num">1</div><div class="step-math">Multiply a and c: ${a} &times; ${c} = ${ac}.</div></div>
+        <div class="step-row"><div class="step-num">2</div><div class="step-math">Find two numbers that multiply to ${ac} and add to ${b}: ${cross1} and ${cross2}.</div></div>
+        <div class="step-row"><div class="step-num">3</div><div class="step-math">Split the middle term: ${leadTerm(a,true)} ${contTerm(cross1,true)} ${contTerm(cross2,true)} ${contTerm(c,false)}</div></div>
+        <div class="step-row"><div class="step-num">4</div><div class="step-math">Group in pairs: (${leadTerm(a,true)} ${contTerm(cross1,true)}) + (${leadTerm(cross2,false)} ${contTerm(c,false)})</div></div>
+        <div class="step-row"><div class="step-num">5</div><div class="step-math">Factor each group: ${coefTerm(T.m)}${factorLabel(S.m,S.n)} ${T.n>=0?'+':'-'} ${Math.abs(T.n)}${factorLabel(S.m,S.n)}</div></div>
+        <div class="step-row"><div class="step-num">6</div><div class="step-math">Factor out the shared binomial ${factorLabel(S.m,S.n)}: ${factorLabel(S.m,S.n)}${factorLabel(T.m,T.n)}</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+renderAcExamples();
+
+// ---------- TABS NAVIGATION ----------
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ---------- TAB 3: SORT THE TYPE ----------
+const sortBank = [
+  {str:'x\u00B2 + 6x + 9', type:'perfect', explain:'x\u00B2 + 6x + 9 = (x + 3)\u00B2 since 2 \u00D7 1 \u00D7 3 = 6.'},
+  {str:'x\u00B2 - 25', type:'difference', explain:'x\u00B2 - 25 = (x + 5)(x - 5), a difference of two squares.'},
+  {str:'x\u00B2 + 5x + 6', type:'general', explain:'x\u00B2 + 5x + 6 = (x + 2)(x + 3): the factors 2 and 3 differ, so it is a general trinomial.'},
+  {str:'x\u00B2 + 4x + 7', type:'prime', explain:'No integer pair multiplies to 7 and adds to 4, so this does not factor over the integers.'},
+  {str:'x\u00B2 - 14x + 49', type:'perfect', explain:'x\u00B2 - 14x + 49 = (x - 7)\u00B2 since 2 \u00D7 1 \u00D7 7 = 14.'},
+  {str:'4x\u00B2 - 9', type:'difference', explain:'4x\u00B2 - 9 = (2x + 3)(2x - 3), a difference of two squares.'},
+  {str:'x\u00B2 + 2x - 8', type:'general', explain:'x\u00B2 + 2x - 8 = (x + 4)(x - 2): different factors, so it is a general trinomial.'},
+  {str:'x\u00B2 + 3x + 3', type:'prime', explain:'No integer pair multiplies to 3 and adds to 3, so this does not factor over the integers.'},
+  {str:'x\u00B2 - 8x + 16', type:'perfect', explain:'x\u00B2 - 8x + 16 = (x - 4)\u00B2 since 2 \u00D7 1 \u00D7 4 = 8.'},
+  {str:'x\u00B2 + x - 1', type:'prime', explain:'No integer pair multiplies to -1 and adds to 1, so this does not factor over the integers.'}
+];
+let sortIndex = -1;
+let sortOrder = [];
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function nextSort(){
+  sortIndex++;
+  if(sortIndex >= sortOrder.length){
+    sortOrder = shuffle(sortBank.map((_,i)=>i));
+    sortIndex = 0;
+  }
+  const item = sortBank[sortOrder[sortIndex]];
+  document.getElementById('sortExpr').textContent = item.str;
+  const fb = document.getElementById('sortFeedback');
+  fb.className = 'feedback';
+  fb.textContent = '';
+}
+
+document.querySelectorAll('.type-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const item = sortBank[sortOrder[sortIndex]];
+    const fb = document.getElementById('sortFeedback');
+    if(btn.dataset.type === item.type){
+      fb.className = 'feedback show correct';
+      fb.textContent = 'Correct. ' + item.explain;
+    } else {
+      fb.className = 'feedback show incorrect';
+      fb.textContent = 'Not quite. ' + item.explain;
+    }
+  });
+});
+document.getElementById('sortNext').addEventListener('click', nextSort);
+nextSort();
+
+// ---------- TAB 5: FACTOR PRACTICE ----------
+const practiceBank = [
+  {p:3,q:4}, {p:-3,q:-4}, {p:4,q:-3}, {p:-4,q:3},
+  {p:3,q:5}, {p:-5,q:3}, {p:2,q:8}, {p:-4,q:-5},
+  {p:1,q:6}, {p:-2,q:-9},
+  {p:2,q:5}, {p:-2,q:-5}, {p:2,q:-5}, {p:-2,q:5},
+  {p:1,q:9}, {p:-1,q:-9}, {p:1,q:-9}, {p:-1,q:9},
+  {p:6,q:7}, {p:-6,q:-7}, {p:3,q:-7}, {p:-3,q:7},
+  {p:2,q:10}, {p:-2,q:-10}, {p:5,q:6}, {p:-5,q:-6},
+  {p:4,q:-6}, {p:-4,q:6}, {p:1,q:12}, {p:-1,q:-12}
+];
+
+// Grouping practice bank (a != 1): each entry is {a,b,c} for a x^2 + b x + c
+const groupingBank = [
+  {a:2,b:7,c:3}, {a:2,b:-5,c:2}, {a:3,b:8,c:4}, {a:3,b:-2,c:-8},
+  {a:2,b:1,c:-3}, {a:5,b:7,c:2}, {a:4,b:4,c:-3}, {a:6,b:11,c:3}
+];
+
+// Difference of squares practice bank: each entry is {a,b,c} with b always 0
+const diffBank = [
+  {a:1,b:0,c:-9}, {a:1,b:0,c:-25}, {a:1,b:0,c:-49}, {a:1,b:0,c:-100},
+  {a:4,b:0,c:-9}, {a:4,b:0,c:-25}, {a:9,b:0,c:-4}, {a:9,b:0,c:-16}
+];
+
+// Four-term grouping practice bank: xy + p*x + q*y + p*q = (x + q)(y + p)
+const fourTermBank = [
+  {p:3,q:2}, {p:5,q:4}, {p:-2,q:3}, {p:4,q:-3},
+  {p:-5,q:-2}, {p:6,q:1}, {p:-3,q:4}, {p:2,q:-7}
+];
+
+let practiceMode = 'standard';
+let practiceIndex = -1, practiceOrder = [];
+let groupingIndex = -1, groupingOrder = [];
+let diffIndex = -1, diffOrder = [];
+let fourIndex = -1, fourOrder = [];
+let score = 0, attempted = 0;
+let groupScore = 0, groupAttempted = 0;
+let diffScore = 0, diffAttempted = 0;
+let fourScore = 0, fourAttempted = 0;
+let hintLevel = 0;
+
+function findSumProductPair(sum, product){
+  const bound = Math.abs(product) + Math.abs(sum) + 2;
+  for(let x=-bound; x<=bound; x++){
+    if(x===0) continue;
+    if(product % x === 0){
+      const y = product / x;
+      if(x + y === sum) return [x, y];
+    }
+  }
+  return null;
+}
+
+function currentPractice(){ return practiceBank[practiceOrder[practiceIndex]]; }
+function currentGrouping(){ return groupingBank[groupingOrder[groupingIndex]]; }
+function currentDiff(){ return diffBank[diffOrder[diffIndex]]; }
+function currentFourTerm(){ return fourTermBank[fourOrder[fourIndex]]; }
+
+function trinomialDisplayStr(a,b,c){
+  const aStr = a===1?'x\u00B2':(a+'x\u00B2');
+  const bAbs = Math.abs(b);
+  const bStr = b===0?'':(b>0?' + '+(bAbs===1?'':bAbs)+'x':' - '+(bAbs===1?'':bAbs)+'x');
+  const cStr = c===0?'':(c>0?' + '+c:' - '+Math.abs(c));
+  return aStr+bStr+cStr;
+}
+
+function resetFeedback(){
+  const fb = document.getElementById('practiceFeedback');
+  fb.className = 'feedback';
+  fb.textContent = '';
+  document.getElementById('hintList').innerHTML = '';
+  hintLevel = 0;
+}
+
+function nextPractice(){
+  practiceIndex++;
+  if(practiceIndex >= practiceOrder.length){
+    practiceOrder = shuffle(practiceBank.map((_,i)=>i));
+    practiceIndex = 0;
+  }
+  const item = currentPractice();
+  const t = trinomialParts(1, item.p, 1, item.q);
+  document.getElementById('practiceExpr').textContent = t.str;
+  document.getElementById('pInput').value = '';
+  document.getElementById('qInput').value = '';
+  resetFeedback();
+}
+
+function nextGrouping(){
+  groupingIndex++;
+  if(groupingIndex >= groupingOrder.length){
+    groupingOrder = shuffle(groupingBank.map((_,i)=>i));
+    groupingIndex = 0;
+  }
+  const item = currentGrouping();
+  document.getElementById('practiceExpr').textContent = trinomialDisplayStr(item.a, item.b, item.c);
+  document.getElementById('m1Input').value = '';
+  document.getElementById('n1Input').value = '';
+  document.getElementById('m2Input').value = '';
+  document.getElementById('n2Input').value = '';
+  resetFeedback();
+}
+
+function nextDiff(){
+  diffIndex++;
+  if(diffIndex >= diffOrder.length){
+    diffOrder = shuffle(diffBank.map((_,i)=>i));
+    diffIndex = 0;
+  }
+  const item = currentDiff();
+  document.getElementById('practiceExpr').textContent = trinomialDisplayStr(item.a, item.b, item.c);
+  document.getElementById('m1Input').value = '';
+  document.getElementById('n1Input').value = '';
+  document.getElementById('m2Input').value = '';
+  document.getElementById('n2Input').value = '';
+  resetFeedback();
+}
+
+function nextFourTerm(){
+  fourIndex++;
+  if(fourIndex >= fourOrder.length){
+    fourOrder = shuffle(fourTermBank.map((_,i)=>i));
+    fourIndex = 0;
+  }
+  const item = currentFourTerm();
+  document.getElementById('practiceExpr').textContent = fourTermStr(item.p, item.q);
+  document.getElementById('fxInput').value = '';
+  document.getElementById('fyInput').value = '';
+  resetFeedback();
+}
+
+function updateScoreBar(){
+  const map = {
+    standard: [score, attempted],
+    grouping: [groupScore, groupAttempted],
+    diff: [diffScore, diffAttempted],
+    fourterm: [fourScore, fourAttempted]
+  };
+  const [s,a] = map[practiceMode];
+  document.getElementById('scoreBar').textContent = `Correct: ${s} \u00B7 Attempted: ${a}`;
+}
+
+function setMode(mode){
+  practiceMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === mode);
+  });
+  document.getElementById('standardInputs').style.display = mode === 'standard' ? 'flex' : 'none';
+  document.getElementById('groupingInputs').style.display = (mode === 'grouping' || mode === 'diff') ? 'flex' : 'none';
+  document.getElementById('fourTermInputs').style.display = mode === 'fourterm' ? 'flex' : 'none';
+  const notes = {
+    standard: "Enter the two constants for (x + \u2b1a)(x + \u2b1a). Order doesn't matter.",
+    grouping: "Enter the coefficient and constant for each factor: (\u2b1ax + \u2b1a)(\u2b1ax + \u2b1a). Order doesn't matter.",
+    diff: "This is a difference of squares. Enter the coefficient and constant for each factor: (\u2b1ax + \u2b1a)(\u2b1ax + \u2b1a).",
+    fourterm: "This polynomial has four terms. Enter the missing constant in each factor: (x + \u2b1a)(y + \u2b1a)."
+  };
+  document.getElementById('practiceNote').textContent = notes[mode];
+  updateScoreBar();
+  if(mode === 'standard') nextPractice();
+  else if(mode === 'grouping') nextGrouping();
+  else if(mode === 'diff') nextDiff();
+  else nextFourTerm();
+}
+
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => setMode(btn.dataset.mode));
+});
+
+document.getElementById('checkBtn').addEventListener('click', () => {
+  const fb = document.getElementById('practiceFeedback');
+  if(practiceMode === 'standard'){
+    const pIn = parseInt(document.getElementById('pInput').value, 10);
+    const qIn = parseInt(document.getElementById('qInput').value, 10);
+    if(isNaN(pIn) || isNaN(qIn)){
+      fb.className = 'feedback show incorrect';
+      fb.textContent = 'Enter a number in both boxes.';
+      return;
+    }
+    const item = currentPractice();
+    const correctSet = [item.p, item.q].sort((a,b)=>a-b);
+    const givenSet = [pIn, qIn].sort((a,b)=>a-b);
+    attempted++;
+    if(correctSet[0] === givenSet[0] && correctSet[1] === givenSet[1]){
+      score++;
+      fb.className = 'feedback show correct';
+      fb.textContent = `Correct: ${factorLabel(1,item.p)}${factorLabel(1,item.q)}`;
+    } else {
+      fb.className = 'feedback show incorrect';
+      fb.textContent = 'Not yet \u2014 check that your two numbers multiply to the constant term and add to the middle coefficient.';
+    }
+  } else if(practiceMode === 'grouping' || practiceMode === 'diff'){
+    const m1 = parseInt(document.getElementById('m1Input').value, 10);
+    const n1 = parseInt(document.getElementById('n1Input').value, 10);
+    const m2 = parseInt(document.getElementById('m2Input').value, 10);
+    const n2 = parseInt(document.getElementById('n2Input').value, 10);
+    if([m1,n1,m2,n2].some(v => isNaN(v))){
+      fb.className = 'feedback show incorrect';
+      fb.textContent = 'Enter a number in all four boxes.';
+      return;
+    }
+    const item = practiceMode === 'grouping' ? currentGrouping() : currentDiff();
+    const t = trinomialParts(m1, n1, m2, n2);
+    if(practiceMode === 'grouping') groupAttempted++; else diffAttempted++;
+    if(t.A === item.a && t.B === item.b && t.C === item.c){
+      if(practiceMode === 'grouping') groupScore++; else diffScore++;
+      fb.className = 'feedback show correct';
+      fb.textContent = `Correct: ${factorLabel(m1,n1)}${factorLabel(m2,n2)}`;
+    } else {
+      fb.className = 'feedback show incorrect';
+      fb.textContent = 'Not yet \u2014 multiply your two binomials out and check it matches the expression above.';
+    }
+  } else {
+    const fx = parseInt(document.getElementById('fxInput').value, 10);
+    const fy = parseInt(document.getElementById('fyInput').value, 10);
+    if(isNaN(fx) || isNaN(fy)){
+      fb.className = 'feedback show incorrect';
+      fb.textContent = 'Enter a number in both boxes.';
+      return;
+    }
+    const item = currentFourTerm();
+    fourAttempted++;
+    if(fx === item.q && fy === item.p){
+      fourScore++;
+      const varFactor = (v,n) => '(' + v + (n>=0?' + '+n:' - '+Math.abs(n)) + ')';
+      fb.className = 'feedback show correct';
+      fb.textContent = `Correct: ${varFactor('x', item.q)}${varFactor('y', item.p)}`;
+    } else {
+      fb.className = 'feedback show incorrect';
+      fb.textContent = 'Not yet \u2014 group the first two terms and the last two terms, then look for the shared binomial.';
+    }
+  }
+  updateScoreBar();
+});
+
+document.getElementById('hintBtn').addEventListener('click', () => {
+  hintLevel++;
+  const hintList = document.getElementById('hintList');
+  let hints;
+  if(practiceMode === 'standard'){
+    const item = currentPractice();
+    const t = trinomialParts(1, item.p, 1, item.q);
+    hints = [
+      `List factor pairs of ${t.C} (remember they can be negative).`,
+      `Which pair adds to ${t.B}?`,
+      `The two numbers are ${item.p} and ${item.q}.`
+    ];
+  } else if(practiceMode === 'grouping'){
+    const item = currentGrouping();
+    const ac = item.a * item.c;
+    const pair = findSumProductPair(item.b, ac);
+    hints = [
+      `Multiply a and c: ${item.a} \u00D7 ${item.c} = ${ac}.`,
+      `Find two numbers that multiply to ${ac} and add to ${item.b}.`,
+      pair ? `Those numbers are ${pair[0]} and ${pair[1]}. Split the middle term, then group and factor each pair.` : 'Split the middle term using those two numbers, then group and factor each pair.'
+    ];
+  } else if(practiceMode === 'diff'){
+    const item = currentDiff();
+    const rootA = Math.sqrt(item.a);
+    const rootC = Math.sqrt(-item.c);
+    hints = [
+      `Take the square root of the first term and the square root of the last term.`,
+      `&radic;${item.a}x\u00B2 = ${rootA===1?'x':rootA+'x'} and &radic;${-item.c} = ${rootC}.`,
+      `It factors as (${rootA===1?'x':rootA+'x'} + ${rootC})(${rootA===1?'x':rootA+'x'} - ${rootC}).`
+    ];
+  } else {
+    const item = currentFourTerm();
+    hints = [
+      'Group the first two terms and the last two terms.',
+      'Factor out the common factor from each group \u2014 you should get the same binomial twice.',
+      `Those constants are ${item.q} (with x) and ${item.p} (with y).`
+    ];
+  }
+  hintList.innerHTML = hints.slice(0, Math.min(hintLevel,3)).map((h,i)=>
+    `<div class="hint-item">Hint ${i+1}: ${h}</div>`
+  ).join('');
+});
+
+document.getElementById('nextBtn').addEventListener('click', () => {
+  if(practiceMode === 'standard') nextPractice();
+  else if(practiceMode === 'grouping') nextGrouping();
+  else if(practiceMode === 'diff') nextDiff();
+  else nextFourTerm();
+});
+
+nextPractice();
+updateScoreBar();
+
+// ---------- TAB 6: QUIZ ----------
+function gcdQ(a,b){ a=Math.abs(a); b=Math.abs(b); return b===0?a:gcdQ(b,a%b); }
+function randInt(min, max, excludeZero){
+  let v;
+  do { v = Math.floor(Math.random()*(max-min+1))+min; } while(excludeZero && v===0);
+  return v;
+}
+
+function genQStandard(){
+  let p,q;
+  do { p = randInt(-9,9,true); q = randInt(-9,9,true); } while(p===q);
+  const t = trinomialParts(1,p,1,q);
+  return {qtype:'standard', p, q, str:t.str};
+}
+function genQPerfectSquare(){
+  const n = randInt(-9,9,true);
+  const t = trinomialParts(1,n,1,n);
+  return {qtype:'perfectSquare', p:n, q:n, str:t.str};
+}
+function genQDiffSquares(){
+  let m,n;
+  do { m = randInt(1,3,false); n = randInt(2,9,false); } while(gcdQ(m,n)!==1);
+  const t = trinomialParts(m,n,m,-n);
+  return {qtype:'diffSquares', a:t.A, b:t.B, c:t.C, str:t.str};
+}
+function genQGrouping(){
+  let a,s,t;
+  do {
+    a = randInt(2,4,false);
+    s = randInt(-6,6,true);
+    t = randInt(-6,6,true);
+  } while(gcdQ(a,t)!==1);
+  const trin = trinomialParts(1,s,a,t);
+  return {qtype:'grouping', a:trin.A, b:trin.B, c:trin.C, str:trin.str};
+}
+function genQFourTerm(){
+  let p,q;
+  do { p = randInt(-9,9,true); q = randInt(-9,9,true); } while(p===0||q===0);
+  return {qtype:'fourTerm', p, q, str:fourTermStr(p,q)};
+}
+
+const quizGenerators = {
+  standard: genQStandard,
+  perfectSquare: genQPerfectSquare,
+  diffSquares: genQDiffSquares,
+  grouping: genQGrouping,
+  fourTerm: genQFourTerm
+};
+
+const quizTypeLabels = {
+  standard: 'Standard trinomial',
+  perfectSquare: 'Perfect square trinomial',
+  diffSquares: 'Difference of squares',
+  grouping: 'Grouping (a \u2260 1)',
+  fourTerm: 'Four-term grouping'
+};
+
+let quizQuestions = [];
+
+function generateQuiz(){
+  const types = ['standard','perfectSquare','diffSquares','grouping','fourTerm'];
+  const all = [];
+  types.forEach(type => {
+    const seenStr = new Set();
+    for(let i=0;i<3;i++){
+      let q;
+      let tries = 0;
+      do { q = quizGenerators[type](); tries++; } while(seenStr.has(q.str) && tries < 30);
+      seenStr.add(q.str);
+      all.push(q);
+    }
+  });
+  quizQuestions = shuffle(all);
+}
+
+function quizInputHtml(i, qtype){
+  if(qtype === 'standard' || qtype === 'perfectSquare'){
+    return `<div class="practice-inputs">
+      <span>(x +</span><input type="number" id="quiz_${i}_p" style="width:64px">
+      <span>)(x +</span><input type="number" id="quiz_${i}_q" style="width:64px">
+      <span>)</span>
+    </div>`;
+  }
+  if(qtype === 'diffSquares' || qtype === 'grouping'){
+    return `<div class="practice-inputs">
+      <span>(</span><input type="number" id="quiz_${i}_m1" style="width:48px">
+      <span>x +</span><input type="number" id="quiz_${i}_n1" style="width:64px">
+      <span>)(</span><input type="number" id="quiz_${i}_m2" style="width:48px">
+      <span>x +</span><input type="number" id="quiz_${i}_n2" style="width:64px">
+      <span>)</span>
+    </div>`;
+  }
+  // fourTerm
+  return `<div class="practice-inputs">
+    <span>(x +</span><input type="number" id="quiz_${i}_fx" style="width:64px">
+    <span>)(y +</span><input type="number" id="quiz_${i}_fy" style="width:64px">
+    <span>)</span>
+  </div>`;
+}
+
+function renderQuiz(){
+  const container = document.getElementById('quizQuestions');
+  container.innerHTML = quizQuestions.map((q,i) => `
+    <div class="card" id="quiz_card_${i}">
+      <div class="quiz-q-header">
+        <span class="quiz-q-num">Question ${i+1} \u00B7 ${quizTypeLabels[q.qtype]}</span>
+        <span class="quiz-badge" id="quiz_badge_${i}"></span>
+      </div>
+      <div class="trinomial-display">${q.str}</div>
+      ${quizInputHtml(i, q.qtype)}
+      <div class="quiz-answer-reveal" id="quiz_reveal_${i}"></div>
+    </div>
+  `).join('');
+  document.getElementById('quizScoreBar').textContent = '';
+}
+
+function checkQuizAnswer(i){
+  const q = quizQuestions[i];
+  if(q.qtype === 'standard' || q.qtype === 'perfectSquare'){
+    const pIn = parseInt(document.getElementById(`quiz_${i}_p`).value, 10);
+    const qIn = parseInt(document.getElementById(`quiz_${i}_q`).value, 10);
+    if(isNaN(pIn) || isNaN(qIn)) return {answered:false};
+    const correctSet = [q.p, q.q].sort((a,b)=>a-b);
+    const givenSet = [pIn, qIn].sort((a,b)=>a-b);
+    const correct = correctSet[0]===givenSet[0] && correctSet[1]===givenSet[1];
+    return {answered:true, correct, answerStr: `${factorLabel(1,q.p)}${factorLabel(1,q.q)}`};
+  }
+  if(q.qtype === 'diffSquares' || q.qtype === 'grouping'){
+    const m1 = parseInt(document.getElementById(`quiz_${i}_m1`).value, 10);
+    const n1 = parseInt(document.getElementById(`quiz_${i}_n1`).value, 10);
+    const m2 = parseInt(document.getElementById(`quiz_${i}_m2`).value, 10);
+    const n2 = parseInt(document.getElementById(`quiz_${i}_n2`).value, 10);
+    if([m1,n1,m2,n2].some(v=>isNaN(v))) return {answered:false};
+    const t = trinomialParts(m1,n1,m2,n2);
+    const correct = t.A===q.a && t.B===q.b && t.C===q.c;
+    // find a valid display answer for reveal (search small integer factor pair)
+    return {answered:true, correct, answerStr: correct ? `${factorLabel(m1,n1)}${factorLabel(m2,n2)}` : null};
+  }
+  // fourTerm
+  const fx = parseInt(document.getElementById(`quiz_${i}_fx`).value, 10);
+  const fy = parseInt(document.getElementById(`quiz_${i}_fy`).value, 10);
+  if(isNaN(fx) || isNaN(fy)) return {answered:false};
+  const correct = fx===q.q && fy===q.p;
+  const varFactor = (v,n) => '(' + v + (n>=0?' + '+n:' - '+Math.abs(n)) + ')';
+  return {answered:true, correct, answerStr: `${varFactor('x',q.q)}${varFactor('y',q.p)}`};
+}
+
+// Precompute a canonical correct-answer string for reveal, independent of what the student typed
+function correctAnswerStr(q){
+  if(q.qtype === 'standard' || q.qtype === 'perfectSquare'){
+    return `${factorLabel(1,q.p)}${factorLabel(1,q.q)}`;
+  }
+  if(q.qtype === 'diffSquares'){
+    const m = Math.round(Math.sqrt(q.a));
+    const n = Math.round(Math.sqrt(-q.c));
+    return `${factorLabel(m,n)}${factorLabel(m,-n)}`;
+  }
+  if(q.qtype === 'grouping'){
+    const ac = q.a*q.c;
+    let pair = null;
+    const bound = Math.abs(ac)+2;
+    for(let x=-bound;x<=bound;x++){
+      if(x===0) continue;
+      if(ac % x !== 0) continue;
+      const y = ac/x;
+      if(x+y===q.b){ pair=[x,y]; break; }
+    }
+    if(!pair) return q.str;
+    const [n1,n2] = pair;
+    const g1 = gcdQ(q.a, Math.abs(n1));
+    const m1 = q.a/g1, c1 = n1/g1;
+    const m2 = q.a/m1;
+    const c2 = q.c/c1;
+    return `${factorLabel(m1,c1)}${factorLabel(m2,c2)}`;
+  }
+  const varFactor = (v,n) => '(' + v + (n>=0?' + '+n:' - '+Math.abs(n)) + ')';
+  return `${varFactor('x',q.q)}${varFactor('y',q.p)}`;
+}
+
+function gradeQuiz(){
+  let correctCount = 0, answeredCount = 0;
+  quizQuestions.forEach((q,i) => {
+    const result = checkQuizAnswer(i);
+    const badge = document.getElementById(`quiz_badge_${i}`);
+    const reveal = document.getElementById(`quiz_reveal_${i}`);
+    if(!result.answered){
+      badge.className = 'quiz-badge show incorrect';
+      badge.textContent = 'Not answered';
+      reveal.className = 'quiz-answer-reveal show';
+      reveal.textContent = `Correct answer: ${correctAnswerStr(q)}`;
+      return;
+    }
+    answeredCount++;
+    if(result.correct){
+      correctCount++;
+      badge.className = 'quiz-badge show correct';
+      badge.textContent = 'Correct';
+      reveal.className = 'quiz-answer-reveal show';
+      reveal.textContent = `${result.answerStr}`;
+    } else {
+      badge.className = 'quiz-badge show incorrect';
+      badge.textContent = 'Incorrect';
+      reveal.className = 'quiz-answer-reveal show';
+      reveal.textContent = `Correct answer: ${correctAnswerStr(q)}`;
+    }
+  });
+  document.getElementById('quizScoreBar').textContent =
+    `Score: ${correctCount} / ${quizQuestions.length} correct (${quizQuestions.length - answeredCount} left blank)`;
+}
+
+document.getElementById('newQuizBtn').addEventListener('click', () => {
+  generateQuiz();
+  renderQuiz();
+});
+document.getElementById('gradeQuizBtn').addEventListener('click', gradeQuiz);
+
+generateQuiz();
+renderQuiz();
+</script>
+</body>
+</html>
